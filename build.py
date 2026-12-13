@@ -93,7 +93,13 @@ FOOT = f'''<footer class="ftr"><div class="wrap">
 <div class="wordmark" aria-hidden="true">Opt Kurtki</div>
 <div class="copy"><span>© 2026 OPT KURTKI</span><span>Тестова версія редизайну</span></div>
 </div></footer>
-<div class="float"><a class="tg" href="{TG}" aria-label="Написати в Telegram">{I_TG}</a><a class="vb" href="{VB}" aria-label="Написати у Viber">{I_VB}</a></div>
+<div class="ai" id="ai" hidden>
+<div class="ai-h"><div><b>ШІ-консультант</b><span>Підберу куртку й відповім про опт · 24/7</span></div><button type="button" class="ai-x" id="aiClose" aria-label="Закрити">✕</button></div>
+<div class="ai-m" id="aiMsgs"><div class="msg bot">Привіт! Я ШІ-консультант OPT KURTKI 👋 Допоможу підібрати куртку, розповім про доставку й умови опту.</div></div>
+<div class="ai-q" id="aiQuick"><button type="button">Жіночий пуховик до 12 000 ₴</button><button type="button">Як працює опт?</button><button type="button">Доставка й оплата</button><button type="button">Чоловіча куртка на зиму</button></div>
+<form class="ai-f" id="aiForm"><input id="aiInput" autocomplete="off" placeholder="Напишіть питання…" aria-label="Ваше питання"><button class="btn btn-lime" type="submit" aria-label="Надіслати">→</button></form>
+</div>
+<div class="float"><button type="button" class="ai-btn" id="aiOpen"><span class="pulse"></span>ШІ-консультант</button><a class="tg" href="{TG}" aria-label="Написати в Telegram">{I_TG}</a><a class="vb" href="{VB}" aria-label="Написати у Viber">{I_VB}</a></div>
 <script src="assets/app.js"></script>
 </body>
 </html>
@@ -346,4 +352,8 @@ about = head('Про нас і контакти — OPT KURTKI', 'OPT KURTKI —
 </main>
 ''' + FOOT
 write('about.html', about)
+import json
+js = [dict(t=p['t'], p=p['p'], g=p['g'], typ=p['typ'], brand=p['brand'], img=p['img'], url=SITE + p['slug']) for p in PRODUCTS]
+write('api/_products.js', '// Згенеровано build.py — не редагуйте вручну\nexport const PRODUCTS = ' + json.dumps(js, ensure_ascii=False, indent=1) + ';\n')
+write('assets/products.json', json.dumps(js, ensure_ascii=False))
 print('built', len(PRODUCTS), 'products')

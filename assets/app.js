@@ -51,15 +51,61 @@
     b.addEventListener('click', function () { rail.scrollBy({ left: +b.dataset.rail * rail.clientWidth * 0.8, behavior: 'smooth' }); });
   });
 
-  // Форма заявки (поки без сервера — лист менеджеру)
+  // Форма заявки: спершу в Telegram менеджерам через /api/lead, якщо не вийшло — лист на пошту
   var form = $('#leadForm');
   if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var d = new FormData(form);
-    var body = encodeURIComponent('Запит оптового прайсу\nІм\'я: ' + d.get('name') + '\nТелефон: ' + d.get('phone') + '\nКуди надіслати: ' + d.get('via'));
-    $('#leadOk').style.display = 'block';
-    window.location.href = 'mailto:opt.kurtki.khm@gmail.com?subject=' + encodeURIComponent('Оптовий прайс') + '&body=' + body;
+    var d = new FormData(form), btn = $('button[type=submit]', form);
+    var data = { name: d.get('name'), phone: d.get('phone'), via: d.get('via'), page: location.pathname };
+    btn.disabled = true;
+    fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { if (!r.ok) throw 0; $('#leadOk').style.display = 'block'; form.reset(); })
+      .catch(function () {
+        $('#leadOk').style.display = 'block';
+        var body = encodeURIComponent('Запит оптового прайсу\nІм\'я: ' + data.name + '\nТелефон: ' + data.phone + '\nКуди надіслати: ' + data.via);
+        window.location.href = 'mailto:opt.kurtki.khm@gmail.com?subject=' + encodeURIComponent('Оптовий прайс') + '&body=' + body;
+      })
+      .finally(function () { btn.disabled = false; });
   });
+
+  // ШІ-консультант
+  var ai = $('#ai');
+  if (ai) {
+    var msgs = [], products = null, box = $('#aiMsgs'), inp = $('#aiInput');
+    fetch('assets/products.json').then(function (r) { return r.json(); }).then(function (j) { products = j; }).catch(function () {});
+    var add = function (cls, text) { var el = document.createElement('div'); el.className = 'msg ' + cls; el.textContent = text; box.appendChild(el); box.scrollTop = box.scrollHeight; return el; };
+    var cards = function (codes) {
+      if (!products || !codes || !codes.length) return;
+      var wrap = document.createElement('div'); wrap.className = 'ai-p';
+      codes.forEach(function (c) {
+        var p = products[c]; if (!p) return;
+        var a = document.createElement('a'); a.href = p.url; a.target = '_blank'; a.rel = 'noopener';
+        var img = document.createElement('img'); img.src = p.img; img.alt = p.t; img.loading = 'lazy';
+        var sp = document.createElement('span'); sp.textContent = p.t;
+        var b = document.createElement('b'); b.textContent = p.p + ' ₴'; sp.appendChild(b);
+        a.appendChild(img); a.appendChild(sp); wrap.appendChild(a);
+      });
+      box.appendChild(wrap); box.scrollTop = box.scrollHeight;
+    };
+    var ask = function (q) {
+      q = (q || '').trim(); if (!q) return;
+      $('#aiQuick').style.display = 'none';
+      add('me', q); msgs.push({ me: true, text: q });
+      var t = add('bot typing', 'Друкую…');
+      fetch('/api/assistant', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: msgs }) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          t.remove();
+          if (!x.ok) throw x.j;
+          add('bot', x.j.text); msgs.push({ me: false, text: x.j.text }); cards(x.j.codes);
+        })
+        .catch(function () { t.remove(); add('bot', 'Зараз не можу відповісти 🙈 Напишіть нам у Telegram @DROBOTSKA або залиште телефон у формі «Отримати оптовий прайс» — менеджер усе підкаже.'); });
+    };
+    $('#aiOpen').addEventListener('click', function () { ai.hidden = false; $('.float').style.display = 'none'; setTimeout(function () { inp.focus(); }, 50); });
+    $('#aiClose').addEventListener('click', function () { ai.hidden = true; $('.float').style.display = ''; });
+    $('#aiForm').addEventListener('submit', function (e) { e.preventDefault(); ask(inp.value); inp.value = ''; });
+    $$('#aiQuick button').forEach(function (b) { b.addEventListener('click', function () { ask(b.textContent); }); });
+  }
 
   // Галерея товару
   var big = $('#bigImg');
