@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Каталог курток і пуховиків — OPT KURTKI</title>
+<meta name="description" content="Понад 200 моделей жіночих і чоловічих курток, пуховиків і пальт від 14 брендів. Опт і роздріб, доставка Новою Поштою.">
+<meta property="og:title" content="Каталог курток і пуховиків — OPT KURTKI">
+<meta property="og:description" content="Понад 200 моделей жіночих і чоловічих курток, пуховиків і пальт від 14 брендів. Опт і роздріб, доставка Новою Поштою.">
+<meta property="og:image" content="https://www.opt-kurtki.com/wp-content/uploads/2026/08/img_5443-700x1050.jpg">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="hdr">
+<div class="wrap">
+<a href="index.html" class="logo">OPT<span>·</span>KURTKI</a>
+<nav class="nav" id="nav"><a href="index.html">Головна</a><a href="catalog.html" class="on">Каталог</a><a href="delivery.html">Оплата, доставка й опт</a><a href="about.html">Про нас і контакти</a></nav>
+<div class="hdr-r">
+<span class="lang muted" style="color:#A8A49C;font-size:14px">UA · RU</span>
+<a class="tel" href="tel:+380970165265">+38 (097) 016-52-65</a>
+<a href="index.html#price" class="btn btn-accent btn-sm">Оптовий прайс</a>
+<button class="burger" aria-label="Меню" onclick="document.getElementById('nav').classList.toggle('open')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</div>
+</div>
+</header>
+
+<main class="section" style="padding-top:32px">
+<div class="wrap" style="display:flex;flex-direction:column;gap:24px">
+<div class="crumbs"><a href="index.html">Головна</a><span>/</span>Каталог</div>
+<div class="row between"><h1 class="h2" style="font-size:44px">Каталог курток</h1><span class="muted">204 моделі · 14 брендів</span></div>
+<div class="optbar"><div><strong style="font-size:18px">Ви магазин чи оптовий покупець?</strong><div style="color:#D4D1CB">Отримайте прайс з оптовими цінами на весь каталог.</div></div><a href="index.html#price" class="btn btn-accent">Отримати оптовий прайс</a></div>
+<div class="cat">
+<aside><div class="fg"><strong style="margin-bottom:4px">Стать</strong><label><input type="checkbox" name="g" value="w">Жіноча <em>133</em></label><label><input type="checkbox" name="g" value="m">Чоловіча <em>71</em></label></div><div class="fg"><strong style="margin-bottom:4px">Бренд</strong><label><input type="checkbox" name="brand" value="CITY CLASS">CITY CLASS <em>7</em></label><label><input type="checkbox" name="brand" value="SHARK FORCE">SHARK FORCE <em>6</em></label><label><input type="checkbox" name="brand" value="INDACO">INDACO <em>10</em></label><label><input type="checkbox" name="brand" value="ZLYA">ZLYA <em>11</em></label></div><div class="fg"><strong style="margin-bottom:4px">Тип куртки</strong><label><input type="checkbox" name="t" value="">Зимові <em>177</em></label><label><input type="checkbox" name="t" value="">Пальто <em>18</em></label><label><input type="checkbox" name="t" value="">Пуховики <em>16</em></label><label><input type="checkbox" name="t" value="">Демісезонні <em>11</em></label><label><input type="checkbox" name="t" value="">Єврозима <em>8</em></label></div><div class="fg"><strong style="margin-bottom:4px">Наповнювач</strong><label><input type="checkbox" name="f" value="">Біо пух <em>156</em></label><label><input type="checkbox" name="f" value="">Пух <em>26</em></label><label><input type="checkbox" name="f" value="">Пух/Перо <em>12</em></label><label><input type="checkbox" name="f" value="">Верблюжа вовна <em>5</em></label></div><div style="display:flex;flex-direction:column;gap:10px"><strong>Розмір</strong><div class="row" style="gap:8px"><button class="chip" type="button">S</button><button class="chip" type="button">M</button><button class="chip" type="button">L</button><button class="chip" type="button">XL</button><button class="chip" type="button">XXL</button><button class="chip" type="button">3XL</button><button class="chip" type="button">46</button><button class="chip" type="button">48</button><button class="chip" type="button">50</button><button class="chip" type="button">52</button><button class="chip" type="button">54</button><button class="chip" type="button">56</button></div></div>
+<p class="muted" style="font-size:13px;margin:0">У тестовій версії працюють фільтри «Стать» і «Бренд». Решта підключиться з бази WooCommerce.</p></aside>
+<div class="main">
+<div class="row between" style="align-items:center"><span class="muted" id="count"></span>
+<label style="display:flex;align-items:center;gap:10px;font-size:14px">Сортувати<select id="sort" style="width:auto;min-height:44px"><option value="pop">Спочатку популярні</option><option value="asc">Від дешевших</option><option value="desc">Від дорожчих</option></select></label></div>
+<div class="grid g-prod" id="grid"><a class="pc" href="product.html" data-g="m" data-brand="CITY CLASS"><div class="ph"><img src="https://www.opt-kurtki.com/wp-content/uploads/2026/08/img_5443-700x1050.jpg" alt="Чоловіча куртка CITY CLASS 259116" loading="lazy" width="700" height="1050"><span class="badge">Хіт</span></div><div class="br">CITY CLASS</div><div class="nm">Чоловіча куртка CITY CLASS 259116</div><div class="pr"><b>5 999 ₴</b><span>опт від [ЦІНА] ₴</span></div></a><a class="pc" href="product.html" data-g="w" data-brand="ZLYA"><div class="ph"><img src="https://www.opt-kurtki.com/wp-content/uploads/2026/08/img_5640-700x1050.jpg" alt="Жіноча еко-шуба ZLYA 8716" loading="lazy" width="700" height="1050"><span class="badge">Новинка</span></div><div class="br">ZLYA</div><div class="nm">Жіноча еко-шуба ZLYA 8716</div><div class="pr"><b>6 299 ₴</b><span>опт від [ЦІНА] ₴</span></div></a><a class="pc" href="product.html" data-g="m" data-brand="SHARK FORCE"><div class="ph"><img src="https://www.opt-kurtki.com/wp-content/uploads/2026/08/img_5423-700x1050.jpg" alt="Чоловіча куртка SHARK FORCE 1125" loading="lazy" width="700" height="1050"></div><div class="br">SHARK FORCE</div><div class="nm">Чоловіча куртка SHARK FORCE 1125</div><div class="pr"><b>8 299 ₴</b><span>опт від [ЦІНА] ₴</span></div></a><a class="pc" href="product.html" data-g="w" data-brand="ZLYA"><div class="ph"><img src="https://www.opt-kurtki.com/wp-content/uploads/2026/08/img_5634-700x1050.jpg" alt="Жіноча куртка ZLYA 2031" loading="lazy" width="700" height="1050"></div><div class="br">ZLYA</div><div class="nm">Жіноча куртка ZLYA 2031</div><div class="pr"><b>4 999 ₴</b><span>опт від [ЦІНА] ₴</span></div></a><a class="pc" href="product.html" data-g="m" data-brand="INDACO"><div class="ph"><img src="https://www.opt-kurtki.com/wp-content/uploads/2026/08/img_5473-700x1050.jpg" alt="Чоловіча куртка INDACO 1581" loading="lazy" width="700" height="1050"></div><div class="br">INDACO</div><div class="nm">Чоловіча куртка INDACO 1581</div><div class="pr"><b>5 999 ₴</b><span>опт від [ЦІНА] ₴</span></div></a><a class="pc" href="product.html" data-g="w" data-brand="ZLYA"><div class="ph"><img src="https://www.opt-kurtki.com/wp-content/uploads/2026/08/img_5649-700x1050.jpg" alt="Жіноча еко-шуба ZLYA 8753-1" loading="lazy" width="700" height="1050"></div><div class="br">ZLYA</div><div class="nm">Жіноча еко-шуба ZLYA 8753-1</div><div class="pr"><b>6 199 ₴</b><span>опт від [ЦІНА] ₴</span></div></a><a class="pc" href="product.html" data-g="m" data-brand="CITY CLASS"><div class="ph"><img src="https://www.opt-kurtki.com/wp-content/uploads/2026/08/img_5432-700x1050.jpg" alt="Чоловіча куртка CITY CLASS 2196733" loading="lazy" width="700" height="1050"></div><div class="br">CITY CLASS</div><div class="nm">Чоловіча куртка CITY CLASS 2196733</div><div class="pr"><b>7 199 ₴</b><span>опт від [ЦІНА] ₴</span></div></a><a class="pc" href="product.html" data-g="w" data-brand="ZLYA"><div class="ph"><img src="https://www.opt-kurtki.com/wp-content/uploads/2026/08/img_5659-700x1050.jpg" alt="Жіноча еко-шуба ZLYA 8753" loading="lazy" width="700" height="1050"></div><div class="br">ZLYA</div><div class="nm">Жіноча еко-шуба ZLYA 8753</div><div class="pr"><b>5 999 ₴</b><span>опт від [ЦІНА] ₴</span></div></a><a class="pc" href="product.html" data-g="m" data-brand="SHARK FORCE"><div class="ph"><img src="https://www.opt-kurtki.com/wp-content/uploads/2026/08/img_5409-700x1050.jpg" alt="Чоловіча куртка SHARK FORCE 1289" loading="lazy" width="700" height="1050"></div><div class="br">SHARK FORCE</div><div class="nm">Чоловіча куртка SHARK FORCE 1289</div><div class="pr"><b>8 799 ₴</b><span>опт від [ЦІНА] ₴</span></div></a><a class="pc" href="product.html" data-g="m" data-brand="SHARK FORCE"><div class="ph"><img src="https://www.opt-kurtki.com/wp-content/uploads/2026/08/img_5394-700x1050.jpg" alt="Чоловіча куртка SHARK FORCE 401" loading="lazy" width="700" height="1050"></div><div class="br">SHARK FORCE</div><div class="nm">Чоловіча куртка SHARK FORCE 401</div><div class="pr"><b>8 999 ₴</b><span>опт від [ЦІНА] ₴</span></div></a><a class="pc" href="product.html" data-g="m" data-brand="INDACO"><div class="ph"><img src="https://www.opt-kurtki.com/wp-content/uploads/2026/08/img_5502-700x1050.jpg" alt="Чоловіча куртка INDACO 1191" loading="lazy" width="700" height="1050"></div><div class="br">INDACO</div><div class="nm">Чоловіча куртка INDACO 1191</div><div class="pr"><b>5 600 ₴</b><span>опт від [ЦІНА] ₴</span></div></a><a class="pc" href="product.html" data-g="m" data-brand="CITY CLASS"><div class="ph"><img src="https://www.opt-kurtki.com/wp-content/uploads/2026/08/img_5532-1-700x1050.jpg" alt="Чоловіча куртка CITY CLASS 23068" loading="lazy" width="700" height="1050"></div><div class="br">CITY CLASS</div><div class="nm">Чоловіча куртка CITY CLASS 23068</div><div class="pr"><b>5 899 ₴</b><span>опт від [ЦІНА] ₴</span></div></a></div>
+</div>
+</div>
+</div>
+</main>
+<footer class="ftr">
+<div class="wrap">
+<div class="cols">
+<div><a href="index.html" class="logo" style="font-size:20px">OPT<span>·</span>KURTKI</a><span style="color:#A8A49C">Куртки та пуховики оптом і в роздріб. Хмельницький речовий ринок.</span></div>
+<div><strong>Телефони</strong><a href="tel:+380970165265">+38 (097) 016-52-65</a><a href="tel:+380679397843">+38 (067) 939-78-43</a><span style="color:#A8A49C">Пн–Нд 8:00–20:00</span></div>
+<div><strong>Пишіть нам</strong><a href="mailto:opt.kurtki.khm@gmail.com">opt.kurtki.khm@gmail.com</a><a href="https://t.me/DROBOTSKA">Telegram</a><a href="viber://chat?number=380970165265">Viber</a></div>
+<div><strong>Соцмережі</strong><a href="https://www.instagram.com/opt_kurtki.ukraine/">Instagram</a><a href="https://vm.tiktok.com/ZMRJskhnw/">TikTok</a><a href="https://www.facebook.com/Opt-Kurtkicom-177451487693653">Facebook</a></div>
+</div>
+<div class="copy">© 2026 OPT KURTKI · тестова версія редизайну</div>
+</div>
+</footer>
+<div class="float"><a class="tg" href="https://t.me/DROBOTSKA" aria-label="Написати в Telegram"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1-1 .2-1.5L20.5 2.9c.9-.3 1.6.2 1.4 1.4z"/></svg></a><a class="vb" href="viber://chat?number=380970165265" aria-label="Написати у Viber"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a></div>
+<script src="assets/app.js"></script>
+</body>
+</html>
