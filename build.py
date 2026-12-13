@@ -97,9 +97,10 @@ FOOT = f'''<footer class="ftr"><div class="wrap">
 <div class="ai-h"><div><b>ШІ-консультант</b><span>Підберу куртку й відповім про опт · 24/7</span></div><button type="button" class="ai-x" id="aiClose" aria-label="Закрити">✕</button></div>
 <div class="ai-m" id="aiMsgs"><div class="msg bot">Привіт! Я ШІ-консультант OPT KURTKI 👋 Допоможу підібрати куртку, розповім про доставку й умови опту.</div></div>
 <div class="ai-q" id="aiQuick"><button type="button">Жіночий пуховик до 12 000 ₴</button><button type="button">Як працює опт?</button><button type="button">Доставка й оплата</button><button type="button">Чоловіча куртка на зиму</button></div>
+<div class="ai-l">Або напряму: <a href="{TG}">Telegram</a> · <a href="{VB}">Viber</a> · <a href="tel:+380970165265">Подзвонити</a></div>
 <form class="ai-f" id="aiForm"><input id="aiInput" autocomplete="off" placeholder="Напишіть питання…" aria-label="Ваше питання"><button class="btn btn-lime" type="submit" aria-label="Надіслати">→</button></form>
 </div>
-<div class="float"><button type="button" class="ai-btn" id="aiOpen"><span class="pulse"></span>ШІ-консультант</button><a class="tg" href="{TG}" aria-label="Написати в Telegram">{I_TG}</a><a class="vb" href="{VB}" aria-label="Написати у Viber">{I_VB}</a></div>
+<div class="float"><button type="button" class="ai-btn" id="aiOpen" aria-label="ШІ-консультант"><svg class="ai-ic" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="lbl">ШІ-консультант</span></button><a class="tg" href="{TG}" aria-label="Написати в Telegram">{I_TG}</a><a class="vb" href="{VB}" aria-label="Написати у Viber">{I_VB}</a></div>
 <script src="assets/app.js"></script>
 </body>
 </html>
