@@ -144,3 +144,5 @@ details.card p{margin:12px 0 0;color:var(--muted)}
  .wrap{padding:0 18px}.h2{font-size:26px}.hero h1{font-size:34px}.section{padding:56px 0}
  .stats b{font-size:22px}.mini{grid-template-columns:1fr}.cat aside{max-width:none}
 }
+.hdr .btn-sm{white-space:nowrap}
+@media (max-width:480px){.hdr .btn-sm{padding:0 14px;font-size:14px}.logo{font-size:19px}.hdr-r{gap:10px}}
