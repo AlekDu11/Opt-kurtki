@@ -1,38 +1,65 @@
-"""Генерує статичні сторінки тестової версії сайту OPT KURTKI.
-Запуск: python3 build.py  (створює *.html у корені репозиторію)
+"""OPT KURTKI — генератор статичних сторінок тестового редизайну (v2).
+Запуск: python3 build.py
+Фото й товари — з чинного сайту opt-kurtki.com (з дозволу власників).
 """
+import re
 U = 'https://www.opt-kurtki.com/wp-content/uploads/'
-S = 'https://www.opt-kurtki.com/product/'
+SITE = 'https://www.opt-kurtki.com/product/'
 
-PRODUCTS = [
-    # (стать, бренд, назва, ціна, фото, slug, бейдж)
-    ('m', 'CITY CLASS', 'Чоловіча куртка CITY CLASS 259116', '5 999', '2026/08/img_5443-700x1050.jpg', 'cholovicha-kurtka-city-class-259116', 'Хіт'),
-    ('w', 'ZLYA', 'Жіноча еко-шуба ZLYA 8716', '6 299', '2026/08/img_5640-700x1050.jpg', 'zhinocha-eko-shuba-zlya', 'Новинка'),
-    ('m', 'SHARK FORCE', 'Чоловіча куртка SHARK FORCE 1125', '8 299', '2026/08/img_5423-700x1050.jpg', 'cholovicha-kurtka-shark-force-1125', ''),
-    ('w', 'ZLYA', 'Жіноча куртка ZLYA 2031', '4 999', '2026/08/img_5634-700x1050.jpg', 'zhinocha-kurtka-zlya-2031', ''),
-    ('m', 'INDACO', 'Чоловіча куртка INDACO 1581', '5 999', '2026/08/img_5473-700x1050.jpg', 'cholovicha-kurtka-indaco-1581', ''),
-    ('w', 'ZLYA', 'Жіноча еко-шуба ZLYA 8753-1', '6 199', '2026/08/img_5649-700x1050.jpg', 'zhinocha-eko-shuba-zlya-8753-1', ''),
-    ('m', 'CITY CLASS', 'Чоловіча куртка CITY CLASS 2196733', '7 199', '2026/08/img_5432-700x1050.jpg', 'cholovicha-kurtka-city-class-2196733', ''),
-    ('w', 'ZLYA', 'Жіноча еко-шуба ZLYA 8753', '5 999', '2026/08/img_5659-700x1050.jpg', 'zhinocha-eko-shuba-zlya-8753', ''),
-    ('m', 'SHARK FORCE', 'Чоловіча куртка SHARK FORCE 1289', '8 799', '2026/08/img_5409-700x1050.jpg', 'cholovicha-kurtka-shark-force-1289', ''),
-    ('m', 'SHARK FORCE', 'Чоловіча куртка SHARK FORCE 401', '8 999', '2026/08/img_5394-700x1050.jpg', 'cholovicha-kurtka-shark-force-401', ''),
-    ('m', 'INDACO', 'Чоловіча куртка INDACO 1191', '5 600', '2026/08/img_5502-700x1050.jpg', 'cholovicha-kurtka-indaco-1191', ''),
-    ('m', 'CITY CLASS', 'Чоловіча куртка CITY CLASS 23068', '5 899', '2026/08/img_5532-1-700x1050.jpg', 'cholovicha-kurtka-city-class-23068', ''),
+RAW = [
+ ("Жіноча куртка “VIVILONA” 5710","14 499","2026/08/img_5558-700x1050.jpg","zhinocha-kurtka-vivilona-5710/"),
+ ("Чоловіча куртка “CITY CLASS” 259116","5 999","2026/08/img_5443-700x1050.jpg","cholovicha-kurtka-city-class-259116/"),
+ ("Жіноча еко-шуба “ZLYA” 8716","6 299","2026/08/img_5640-700x1050.jpg","zhinocha-eko-shuba-zlya/"),
+ ("Чоловіча куртка “SHARK FORCE” 1125","8 299","2026/08/img_5423-700x1050.jpg","cholovicha-kurtka-shark-force-1125/"),
+ ("Жіночий бомбер “ZLYA” 6662","12 699","2026/08/img_5670-700x1050.jpg","zhinochyj-bomber-zlya-662/"),
+ ("Жіночий короткий пуховик “VIVILONA” 1452-3","11 999","2026/08/img_5582-700x1050.jpg","zhinochyj-korotkyj-zymovyj-pukhovyk-vivilona-1452-3/"),
+ ("Чоловіча куртка “INDACO” 1581","5 999","2026/08/img_5473-700x1050.jpg","cholovicha-kurtka-indaco-1581/"),
+ ("Жіноче пальто-кімоно “ZLYA” 5036","11 499","2026/08/img_5705-700x1050.jpg","zhinoche-palto-kimono-zlya-5036/"),
+ ("Жіноча куртка “VIVILONA” 7632","12 599","2026/08/img_5537-700x1050.jpg","zhinocha-kurtka-vivilona-7632/"),
+ ("Чоловіча куртка “CITY CLASS” 2196733","7 199","2026/08/img_5432-700x1050.jpg","cholovicha-kurtka-city-class-2196733/"),
+ ("Жіночий подовжений пуховик “VIVILONA” 1462-7","12 399","2026/08/img_5575-700x1050.jpg","zhinochyj-podovzhenyj-zymovyj-pukhovyk-vivilona-1462-7/"),
+ ("Жіноча куртка “ZLYA” 2031","4 999","2026/08/img_5634-700x1050.jpg","zhinocha-kurtka-zlya-2031/"),
+ ("Чоловіча куртка “SHARK FORCE” 1289","8 799","2026/08/img_5409-700x1050.jpg","cholovicha-kurtka-shark-force-1289/"),
+ ("Жіноче коротке пальто “ZLYA” 26050","8 199","2026/08/img_5614-700x1050.jpg","zhinoche-korotke-palto-zlya-26050/"),
+ ("Жіноча куртка “VIVILONA” 5710","14 499","2026/08/img_5558-700x1050.jpg","zhinocha-kurtka-vivilona-5710/"),
+ ("Чоловіча куртка “SHARK FORCE” 401","8 999","2026/08/img_5394-700x1050.jpg","cholovicha-kurtka-shark-force-401/"),
+ ("Жіночий бомбер “ZLYA” 693","12 599","2026/08/img_5679-700x1050.jpg","zhinochyj-bomber-zlya-693/"),
+ ("Жіноча куртка “VIVILONA” 57301","13 799","2026/08/img_5563-700x1050.jpg","zhinocha-kurtka-vivilona-57301/"),
+ ("Чоловіча куртка “INDACO” 1191","5 600","2026/08/img_5502-700x1050.jpg","cholovicha-kurtka-indaco-1191/"),
+ ("Жіноче пальто єврозима “ZLYA” 8919","11 999","2026/08/img_5700-700x1050.jpg","zhinoche-palto-ievrozyma-zlya-8919/"),
+ ("Жіночий короткий пуховик “VIVILONA” 57861","9 899","2026/08/img_5596-700x1050.jpg","zhinochyj-korotkyj-zymovyj-pukhovyk-vivilona-57861/"),
+ ("Чоловіча куртка “CITY CLASS” 23068","5 899","2026/08/img_5532-1-700x1050.jpg","cholovicha-kurtka-city-class-23068/"),
+ ("Жіноча еко-шуба “ZLYA” 8753","5 999","2026/08/img_5659-700x1050.jpg","zhinocha-eko-shuba-zlya-8753/"),
+ ("Жіноча куртка “VIVILONA” 7720","14 099","2026/08/img_5571-700x1050.jpg","zhinocha-kurtka-vivilona-7720/"),
+ ("Жіноче кімоно подовжене “ZLYA” 8916-125","10 999","2026/08/img_5692-700x1050.jpg","zhinoche-kimono-podovzhene-zlya-8916-125/"),
+ ("Жіноча куртка “VIVILONA” 1255","9 550","2026/08/img_5609-700x1050.jpg","zhinocha-kurtka-vivilona-1255/"),
+ ("Жіноча еко-шуба “ZLYA” 8753-1","6 199","2026/08/img_5649-700x1050.jpg","zhinocha-eko-shuba-zlya-8753-1/"),
+ ("Жіноча куртка “VIVILONA” 7718","11 250","2026/08/img_5520-700x1050.jpg","zhinocha-kurtka-vivilona-7718/"),
 ]
+seen = set(); PRODUCTS = []
+for t, p, img, slug in RAW:
+    if t in seen: continue
+    seen.add(t)
+    brand = re.search(r'“(.+?)”', t).group(1)
+    g = 'w' if t.startswith('Жіно') else 'm'
+    typ = 'Шуби' if 'шуба' in t else 'Пальто' if ('пальто' in t or 'кімоно' in t) else 'Пуховики' if 'пуховик' in t else 'Бомбери' if 'бомбер' in t else 'Куртки'
+    name = t.replace('“', '').replace('”', '')
+    PRODUCTS.append(dict(t=name, p=p, img=U + img, slug=slug, brand=brand, g=g, typ=typ))
+BADGE = {0: 'Хіт', 2: 'Новинка', 4: 'Новинка', 7: 'Хіт'}
+NEW = PRODUCTS[:12]
+def P(part): return next(x for x in PRODUCTS if part in x['t'])
+
 BRANDS = ['TOWMY', 'VIVILONA', 'QARLEVAR', 'VIVACANA', 'CORBONA', 'ZERO FROZEN', 'SNOW OWL', 'ZLYA', 'INDACO', 'ASTRID', 'CITY CLASS', 'OLANMEAR', 'SHARK FORCE', 'MALIDINU']
-TG = 'https://t.me/DROBOTSKA'
-VB = 'viber://chat?number=380970165265'
-IG = 'https://www.instagram.com/opt_kurtki.ukraine/'
-TT = 'https://vm.tiktok.com/ZMRJskhnw/'
-FB = 'https://www.facebook.com/Opt-Kurtkicom-177451487693653'
-
-ICON_TG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1-1 .2-1.5L20.5 2.9c.9-.3 1.6.2 1.4 1.4z"/></svg>'
-ICON_VB = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>'
+TG = 'https://t.me/DROBOTSKA'; VB = 'viber://chat?number=380970165265'
+IG = 'https://www.instagram.com/opt_kurtki.ukraine/'; TT = 'https://vm.tiktok.com/ZMRJskhnw/'; FB = 'https://www.facebook.com/Opt-Kurtkicom-177451487693653'
+ARR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>'
+I_TG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1-1 .2-1.5L20.5 2.9c.9-.3 1.6.2 1.4 1.4z"/></svg>'
+I_VB = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>'
 
 
-def head(title, desc, active):
-    nav = [('index.html', 'Головна'), ('catalog.html', 'Каталог'), ('delivery.html', 'Оплата, доставка й опт'), ('about.html', 'Про нас і контакти')]
-    links = ''.join(f'<a href="{h}"{" class=\"on\"" if h == active else ""}>{t}</a>' for h, t in nav)
+def head(title, desc, active, og):
+    nav = [('index.html', 'Головна'), ('catalog.html', 'Каталог'), ('delivery.html', 'Опт і доставка'), ('about.html', 'Про нас')]
+    links = ''.join(f'<a href="{h}"' + (' class="on"' if h == active else '') + f'>{t}</a>' for h, t in nav)
     return f'''<!doctype html>
 <html lang="uk">
 <head>
@@ -40,313 +67,283 @@ def head(title, desc, active):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta property="og:title" content="{title}">
-<meta property="og:description" content="{desc}">
-<meta property="og:image" content="{U}2026/08/img_5443-700x1050.jpg">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:image" content="{og}">
+<meta name="theme-color" content="#0A0A0B">
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
-<header class="hdr">
-<div class="wrap">
-<a href="index.html" class="logo">OPT<span>·</span>KURTKI</a>
+<header class="hdr" id="hdr"><div class="wrap">
+<a href="index.html" class="logo">Opt<b>·</b>Kurtki</a>
 <nav class="nav" id="nav">{links}</nav>
-<div class="hdr-r">
-<span class="lang muted" style="color:#A8A49C;font-size:14px">UA · RU</span>
-<a class="tel" href="tel:+380970165265">+38 (097) 016-52-65</a>
-<a href="index.html#price" class="btn btn-accent btn-sm">Оптовий прайс</a>
-<button class="burger" aria-label="Меню" onclick="document.getElementById('nav').classList.toggle('open')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-</div>
-</div>
-</header>
+<div class="hdr-r"><a class="tel" href="tel:+380970165265">+38 097 016 52 65</a><a href="index.html#price" class="btn btn-lime btn-sm">Оптовий прайс</a>
+<button class="burger" aria-label="Меню" onclick="document.getElementById('nav').classList.toggle('open')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</div></header>
 '''
 
-
-FOOT = f'''<footer class="ftr">
-<div class="wrap">
+FOOT = f'''<footer class="ftr"><div class="wrap">
 <div class="cols">
-<div><a href="index.html" class="logo" style="font-size:20px">OPT<span>·</span>KURTKI</a><span style="color:#A8A49C">Куртки та пуховики оптом і в роздріб. Хмельницький речовий ринок.</span></div>
-<div><strong>Телефони</strong><a href="tel:+380970165265">+38 (097) 016-52-65</a><a href="tel:+380679397843">+38 (067) 939-78-43</a><span style="color:#A8A49C">Пн–Нд 8:00–20:00</span></div>
-<div><strong>Пишіть нам</strong><a href="mailto:opt.kurtki.khm@gmail.com">opt.kurtki.khm@gmail.com</a><a href="{TG}">Telegram</a><a href="{VB}">Viber</a></div>
-<div><strong>Соцмережі</strong><a href="{IG}">Instagram</a><a href="{TT}">TikTok</a><a href="{FB}">Facebook</a></div>
+<div><a href="index.html" class="logo" style="font-size:24px">Opt<b>·</b>Kurtki</a><span class="mut" style="max-width:300px">Куртки, пуховики й пальта оптом і в роздріб. 15 років на Хмельницькому речовому ринку.</span></div>
+<div><h4>Зв'язок</h4><a href="tel:+380970165265">+38 (097) 016-52-65</a><a href="tel:+380679397843">+38 (067) 939-78-43</a><a href="mailto:opt.kurtki.khm@gmail.com">opt.kurtki.khm@gmail.com</a></div>
+<div><h4>Месенджери</h4><a href="{TG}">Telegram</a><a href="{VB}">Viber</a><span class="mut">Пн–Нд 8:00–20:00</span></div>
+<div><h4>Соцмережі</h4><a href="{IG}">Instagram</a><a href="{TT}">TikTok</a><a href="{FB}">Facebook</a></div>
 </div>
-<div class="copy">© 2026 OPT KURTKI · тестова версія редизайну</div>
-</div>
-</footer>
-<div class="float"><a class="tg" href="{TG}" aria-label="Написати в Telegram">{ICON_TG}</a><a class="vb" href="{VB}" aria-label="Написати у Viber">{ICON_VB}</a></div>
+<div class="wordmark" aria-hidden="true">Opt Kurtki</div>
+<div class="copy"><span>© 2026 OPT KURTKI</span><span>Тестова версія редизайну</span></div>
+</div></footer>
+<div class="float"><a class="tg" href="{TG}" aria-label="Написати в Telegram">{I_TG}</a><a class="vb" href="{VB}" aria-label="Написати у Viber">{I_VB}</a></div>
 <script src="assets/app.js"></script>
 </body>
 </html>
 '''
 
 
-def crumbs(*items):
-    return '<div class="crumbs"><a href="index.html">Головна</a>' + ''.join(f'<span>/</span>{i}' for i in items) + '</div>'
+def card(p, i=None, r=None):
+    b = f'<span class="badge">{BADGE[i]}</span>' if i in BADGE else ''
+    ra = f' data-r="{r}"' if r else ''
+    return (f'<a class="pc" href="product.html" data-g="{p["g"]}" data-brand="{p["brand"]}" data-typ="{p["typ"]}"{ra}>'
+            f'<div class="ph"><img src="{p["img"]}" alt="{p["t"]}" loading="lazy" width="700" height="1050">{b}'
+            f'<div class="quick"><span>Детальніше</span><span>→</span></div></div>'
+            f'<div class="br">{p["brand"]}</div><div class="nm">{p["t"]}</div>'
+            f'<div class="pr"><b>{p["p"]} ₴</b><span>ОПТ від [ЦІНА]</span></div></a>')
 
 
-def card(p, href='product.html'):
-    g, brand, name, price, img, slug, badge = p
-    b = f'<span class="badge">{badge}</span>' if badge else ''
-    return f'''<a class="pc" href="{href}" data-g="{g}" data-brand="{brand}"><div class="ph"><img src="{U}{img}" alt="{name}" loading="lazy" width="700" height="1050">{b}</div><div class="br">{brand}</div><div class="nm">{name}</div><div class="pr"><b>{price} ₴</b><span>опт від [ЦІНА] ₴</span></div></a>'''
+def write(fn, s): open(fn, 'w', encoding='utf-8').write(s)
 
-
-def write(fn, html):
-    open(fn, 'w', encoding='utf-8').write(html)
-
-
-PRICE_FORM = '''<section class="cta" id="price">
-<div class="wrap">
-<div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:16px">
-<h2 class="h2" style="color:#fff">Отримайте оптовий прайс за 15 хвилин</h2>
-<p style="margin:0;font-size:18px;color:#FFE7D6">Залиште телефон — менеджер надішле прайс і наявність у зручний месенджер.</p>
-<div class="row"><a href="%s" class="btn" style="background:#fff;color:#15171C">Написати в Telegram</a><a href="%s" class="btn btn-ghost" style="border-color:#FFD2B8">Написати у Viber</a></div>
+LEAD = f'''<section class="lead-sec sec" id="price">
+<div class="bgimg"><img src="{P('VIVILONA 7632')['img']}" alt="" loading="lazy"></div>
+<div class="wrap lead-grid">
+<div data-r>
+<span class="eyebrow">Для магазинів і перекупників</span>
+<h2 class="disp h2" style="margin:22px 0 24px">Прайс <span class="it lime">за 15 хвилин</span></h2>
+<p style="font-size:19px;color:#C9C6BF;max-width:520px;margin:0">Залиште телефон — менеджер надішле актуальні оптові ціни й наявність у Telegram чи Viber.</p>
+<div class="quote">«[Відгук оптового клієнта — місто, тип магазину, скільки працюєте разом]»</div>
 </div>
-<form id="leadForm">
+<form class="glass" id="leadForm" data-r="2">
 <label class="f">Ваше ім'я<input name="name" type="text" placeholder="Олена" required></label>
 <label class="f">Телефон<input name="phone" type="tel" placeholder="+38 (0__) ___-__-__" required></label>
-<label class="f">Куди надіслати прайс<select name="via"><option>Telegram</option><option>Viber</option><option>Дзвінок</option></select></label>
-<button class="btn btn-dark" type="submit">Отримати прайс</button>
+<label class="f">Куди надіслати<select name="via"><option>Telegram</option><option>Viber</option><option>Дзвінок</option></select></label>
+<button class="btn btn-lime" type="submit" style="margin-top:6px">Отримати прайс <span class="arrow">→</span></button>
 <div class="ok" id="leadOk">Дякуємо! Менеджер зв'яжеться з вами найближчим часом.</div>
+<span class="mut" style="font-size:13px">Або напишіть одразу: <a href="{TG}" class="lime">Telegram</a> · <a href="{VB}" class="lime">Viber</a></span>
 </form>
 </div>
-</section>''' % (TG, VB)
+</section>'''
 
-# ---------------- index
-home_cards = ''.join(card(p) for p in PRODUCTS[:8])
-brands = ''.join(f'<a href="catalog.html">{b}</a>' for b in BRANDS)
-index = head('Куртки та пуховики оптом і в роздріб — OPT KURTKI, Хмельницький',
-             'Куртки та пуховики оптом і в роздріб. 15 років на ринку, магазин на Хмельницькому ринку, доставка Новою Поштою. Оптовий прайс — у Telegram.', 'index.html') + f'''
+# ================= INDEX
+w1, m1, w2 = P('VIVILONA 5710'), P('CITY CLASS 259116'), P('ZLYA 8716')
+marq = ''.join(f'<span>{b}</span>' for b in BRANDS) * 2
+rail = ''.join(card(p, i) for i, p in enumerate(NEW))
+index = head('OPT KURTKI — куртки та пуховики оптом і в роздріб, Хмельницький',
+             'Куртки, пуховики й пальта оптом і в роздріб. 200+ моделей, 14 брендів, 15 років на ринку. Доставка Новою Поштою за 1–2 дні.',
+             'index.html', w1['img']) + f'''
 <main>
 <section class="hero">
 <div class="wrap">
-<div class="hero-txt">
-<span class="pill">Сезон зима 2026/27 · нові поставки</span>
-<h1>Куртки та пуховики оптом з Хмельницького</h1>
-<p>Понад 200 моделей від 14 брендів — від демісезону до пуховиків, розміри від XS до 70. Оптові ціни для магазинів, відправка Новою Поштою за 1–2 дні.</p>
-<div class="row"><a href="#price" class="btn btn-accent">Отримати оптовий прайс</a><a href="catalog.html" class="btn btn-ghost">Купити в роздріб</a></div>
-<div class="stats"><div><b>15 років</b><span>на ринку верхнього одягу</span></div><div><b>200+</b><span>моделей у наявності</span></div><div><b>100%</b><span>речей перевіряємо на брак</span></div></div>
+<div>
+<span class="eyebrow" data-r>Сезон зима 2026/27 · Хмельницький</span>
+<h1 class="disp" data-r="2" style="margin-top:22px">Тепло<span class="it">для всієї України</span>оптом</h1>
+<p class="lead" data-r="3">200+ моделей курток, пуховиків і пальт від 14 брендів. Окремі ціни для магазинів, відправка Новою Поштою за 1–2 дні.</p>
+<div class="ctas" data-r="4"><a href="#price" class="btn btn-lime">Отримати оптовий прайс <span class="arrow">→</span></a><a href="catalog.html" class="btn btn-out">Дивитися каталог</a></div>
 </div>
-<div class="hero-img"><img src="{U}2025/06/5353066922578671256-1.png" alt="Модель у зимовій куртці OPT KURTKI" width="800" height="1000"></div>
+<div class="stack" data-r="2">
+<span class="tag">−[X]% на опт</span>
+<figure class="a" data-par="0.06"><img src="{w1['img']}" alt="{w1['t']}" width="700" height="1050"></figure>
+<figure class="b" data-par="0.12"><img src="{m1['img']}" alt="{m1['t']}" width="700" height="1050"></figure>
+<figure class="c" data-par="0.2"><img src="{w2['img']}" alt="{w2['t']}" width="700" height="1050"></figure>
+</div>
+</div>
+<div class="wrap"><div class="hero-meta">
+<div><b data-count="15">15</b><span>років на ринку</span></div>
+<div><b data-count="200" data-suf="+">200+</b><span>моделей у наявності</span></div>
+<div><b data-count="14">14</b><span>брендів</span></div>
+<div><b>1–2 дні</b><span>доставка Новою Поштою</span></div>
+</div></div>
+</section>
+<div style="overflow:hidden;padding:14px 0"><div class="marq" aria-hidden="true"><div class="track">{marq}</div></div></div>
+
+<section class="sec">
+<div class="wrap">
+<div class="head"><div><span class="eyebrow" data-r>Колекції</span><h2 class="disp h2" data-r="2" style="margin-top:18px">Обери <span class="it">свій</span> стиль</h2></div></div>
+<div class="split">
+<a class="cat-card" href="catalog.html?g=w" data-r><img src="{P('VIVILONA 7720')['img']}" alt="Жіночі куртки" loading="lazy"><div class="in"><div><h3 class="disp">Жінкам</h3><span class="cnt">133 моделі · шуби, пальта, пуховики</span></div><span class="circle">{ARR}</span></div></a>
+<a class="cat-card" href="catalog.html?g=m" data-r="2"><img src="{P('SHARK FORCE 1125')['img']}" alt="Чоловічі куртки" loading="lazy"><div class="in"><div><h3 class="disp">Чоловікам</h3><span class="cnt">71 модель · куртки, єврозима, пуховики</span></div><span class="circle">{ARR}</span></div></a>
+</div>
 </div>
 </section>
 
-<section class="section" id="opt" style="padding-bottom:40px">
-<div class="wrap" style="display:flex;flex-direction:column;gap:32px">
-<div class="row between"><h2 class="h2">Умови для оптовиків</h2><p class="muted" style="margin:0;max-width:420px">Працюємо з магазинами, ринковими точками та інтернет-продавцями.</p></div>
-<div class="grid g-auto">
-<div class="card term"><div class="k">Мінімальне замовлення</div><div class="v">від [X] шт.</div><p>Можна змішувати моделі та бренди в одному замовленні.</p></div>
-<div class="card term"><div class="k">Розміри</div><div class="v">XS–6XL, 42–70</div><p>Повні ростовки або поштучно — під ваш асортимент.</p></div>
-<div class="card term"><div class="k">Оплата</div><div class="v">Карта або передоплата</div><p>Готівкою — у нашому магазині на Хмельницькому речовому ринку.</p></div>
-<div class="card term"><div class="k">Доставка</div><div class="v">1–2 дні</div><p>Нова Пошта по всій Україні або самовивіз. Передоплата 300 ₴ входить у вартість.</p></div>
+<section class="sec" style="padding-top:0">
+<div class="wrap">
+<div class="head"><div><span class="eyebrow" data-r>Новинки</span><h2 class="disp h2" data-r="2" style="margin-top:18px">Щойно <span class="it">надійшли</span></h2></div>
+<div class="rail-ctl"><button type="button" data-rail="-1" aria-label="Назад">←</button><button type="button" data-rail="1" aria-label="Вперед">→</button></div></div>
+<div class="rail" id="rail">{rail}</div>
+<div style="margin-top:36px"><a href="catalog.html" class="btn btn-out">Увесь каталог · 204 моделі <span class="arrow">→</span></a></div>
+</div>
+</section>
+
+<section class="light sec">
+<div class="wrap">
+<div class="head"><div><span class="eyebrow" data-r>Умови співпраці</span><h2 class="disp h2" data-r="2" style="margin-top:18px">Опт без <span class="it">зайвих</span> питань</h2></div>
+<p class="mut" style="max-width:420px;margin:0;font-size:17px" data-r="3">Працюємо з магазинами, ринковими точками та інтернет-продавцями по всій Україні.</p></div>
+<div class="bento">
+<div class="bx dark w2" data-r><span class="k">Мінімальне замовлення</span><div class="v">від [X] шт.</div><p>Змішуйте моделі й бренди в одному замовленні.</p></div>
+<div class="bx photo h2r" data-r="2"><img src="{P('ZLYA 5036')['img']}" alt="Пальто-кімоно ZLYA" loading="lazy"><div class="cap">Нові поставки кожні 2–3 місяці</div></div>
+<div class="bx lime" data-r="3"><span class="k" style="color:#3B4A00">Доставка</span><div class="v">1–2 дні</div><p style="color:#3B4A00">Нова Пошта або самовивіз з ринку</p></div>
+<div class="bx" data-r><span class="k">Розміри</span><div class="v">XS–70</div><p>Повні ростовки або поштучно.</p></div>
+<div class="bx" data-r="2"><span class="k">Оплата</span><div class="v">300 ₴</div><p>Передоплата входить у вартість. Карта або готівка в магазині.</p></div>
+<div class="bx" data-r="3"><span class="k">Якість</span><div class="v">100%</div><p>Кожну річ перевіряємо на брак, повертаємо кошти, якщо не відповідає опису.</p></div>
 </div>
 </div>
 </section>
 
-<section class="section" style="padding-top:40px">
-<div class="wrap" style="display:flex;flex-direction:column;gap:32px">
-<div class="row between"><h2 class="h2">Новинки сезону</h2>
-<div class="row" style="gap:8px"><a href="catalog.html?g=m" class="btn btn-dark btn-sm">Чоловікам · 71</a><a href="catalog.html?g=w" class="btn btn-line btn-sm">Жінкам · 133</a><a href="catalog.html" class="btn btn-line btn-sm">Весь каталог →</a></div></div>
-<div class="grid g-prod">{home_cards}</div>
-</div>
-</section>
-
-<section style="padding:0 0 72px">
-<div class="wrap" style="display:flex;flex-direction:column;gap:20px">
-<div style="font-size:14px;font-weight:700;color:var(--muted);letter-spacing:1px">14 БРЕНДІВ В АСОРТИМЕНТІ</div>
-<div class="brands">{brands}</div>
-</div>
-</section>
-
-<section class="section" style="background:#fff">
-<div class="wrap" style="display:flex;flex-direction:column;gap:32px">
-<h2 class="h2">Як замовити оптом</h2>
-<ol class="steps grid g-auto" style="gap:24px">
-<li><span class="n">01</span><strong style="font-size:19px">Залиште заявку</strong><p>Через форму, Telegram або Viber.</p></li>
-<li><span class="n">02</span><strong style="font-size:19px">Отримайте прайс</strong><p>Менеджер надішле актуальні оптові ціни та наявність.</p></li>
-<li><span class="n">03</span><strong style="font-size:19px">Зберіть замовлення</strong><p>Підберемо моделі й розміри під ваш магазин.</p></li>
-<li><span class="n">04</span><strong style="font-size:19px">Отримайте посилку</strong><p>Відправимо Новою Поштою в будь-яке місто України.</p></li>
+<section class="sec">
+<div class="wrap">
+<div class="head"><div><span class="eyebrow" data-r>Як це працює</span><h2 class="disp h2" data-r="2" style="margin-top:18px">4 кроки <span class="it">до поставки</span></h2></div></div>
+<ol class="steps">
+<li data-r><h3>Заявка</h3><p>Форма на сайті, Telegram або Viber — як зручно.</p></li>
+<li data-r="2"><h3>Прайс</h3><p>Менеджер надсилає оптові ціни й наявність.</p></li>
+<li data-r="3"><h3>Підбір</h3><p>Збираємо моделі й розміри під ваш магазин.</p></li>
+<li data-r="4"><h3>Відправка</h3><p>Нова Пошта в будь-яке місто за 1–2 дні.</p></li>
 </ol>
 </div>
 </section>
 
-<section class="section">
-<div class="wrap" style="display:flex;flex-wrap:wrap;gap:48px;align-items:center">
-<div style="flex:1 1 420px;aspect-ratio:4/3;border-radius:28px;overflow:hidden;background:var(--line)"><img src="{U}2026/08/img_5444-700x1050.jpg" alt="Куртка CITY CLASS" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>
-<div style="flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:20px">
-<h2 class="h2">Чому з нами працюють</h2>
-<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:16px;font-size:17px">
-<li><strong>Перевірені постачальники.</strong> Якісні матеріали та фурнітура, кожну річ перевіряємо перед відправкою.</li>
-<li><strong>Власний магазин.</strong> Можна приїхати на Хмельницький речовий ринок і побачити товар наживо.</li>
-<li><strong>Новинки кожні 2–3 місяці.</strong> Модні фасони та кольори сезону.</li>
-<li><strong>Повернення коштів</strong>, якщо товар не відповідає опису на сайті.</li>
-</ul>
-<div class="card dark"><div style="color:#E7E5E0">«[Відгук оптового клієнта: місто, тип магазину, скільки часу працюєте разом]»</div><div style="font-size:14px;color:#A8A49C;margin-top:12px">[Ім'я, магазин, місто]</div></div>
-</div>
-</div>
-</section>
+{LEAD}
 
-{PRICE_FORM}
-
-<section class="section" id="faq">
-<div class="wrap" style="display:flex;flex-direction:column;gap:16px;max-width:880px">
-<h2 class="h2" style="margin-bottom:8px">Часті запитання</h2>
-<details class="card" open><summary>Як оплатити замовлення?</summary><p>Онлайн — банківською карткою, повністю або передоплатою 300 ₴. Готівкою — у нашому магазині на Хмельницькому речовому ринку.</p></details>
-<details class="card"><summary>Як відбувається доставка?</summary><p>Новою Поштою по всій Україні за 1–2 дні з моменту передоплати, або самовивіз з ринку.</p></details>
-<details class="card"><summary>Чи є знижки на опт?</summary><p>Так, оптові партії мають окремі ціни. Роздрібним покупцям — регулярні розпродажі.</p></details>
-<details class="card"><summary>Чи є гарантія якості?</summary><p>Кожну річ перевіряємо на брак. Якщо товар не відповідає опису — повертаємо кошти.</p></details>
+<section class="light sec">
+<div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:56px">
+<div><span class="eyebrow">FAQ</span><h2 class="disp h2" style="margin-top:18px">Часті <span class="it">питання</span></h2></div>
+<div class="faq">
+<details open><summary>Як оплатити замовлення?</summary><p>Онлайн — карткою повністю або передоплатою 300 ₴ (входить у вартість). Готівкою — у нашому магазині на Хмельницькому речовому ринку.</p></details>
+<details><summary>Як швидко доставите?</summary><p>Новою Поштою по всій Україні за 1–2 дні з моменту передоплати, або самовивіз з ринку щодня 8:00–20:00.</p></details>
+<details><summary>Чи є знижки на опт?</summary><p>Так, оптові партії мають окремі ціни. Роздрібним покупцям — регулярні розпродажі.</p></details>
+<details><summary>Що з гарантією?</summary><p>Кожну річ перевіряємо на брак. Якщо товар не відповідає опису на сайті — повертаємо кошти.</p></details>
+</div>
 </div>
 </section>
 </main>
 ''' + FOOT
 write('index.html', index)
 
-# ---------------- catalog
-def fg(title, name, opts):
-    o = ''.join(f'<label><input type="checkbox" name="{name}" value="{v}">{t} <em>{c}</em></label>' for v, t, c in opts)
-    return f'<div class="fg"><strong style="margin-bottom:4px">{title}</strong>{o}</div>'
-
-filters = (fg('Стать', 'g', [('w', 'Жіноча', 133), ('m', 'Чоловіча', 71)]) +
-           fg('Бренд', 'brand', [('CITY CLASS', 'CITY CLASS', 7), ('SHARK FORCE', 'SHARK FORCE', 6), ('INDACO', 'INDACO', 10), ('ZLYA', 'ZLYA', 11)]) +
-           fg('Тип куртки', 't', [('', 'Зимові', 177), ('', 'Пальто', 18), ('', 'Пуховики', 16), ('', 'Демісезонні', 11), ('', 'Єврозима', 8)]) +
-           fg('Наповнювач', 'f', [('', 'Біо пух', 156), ('', 'Пух', 26), ('', 'Пух/Перо', 12), ('', 'Верблюжа вовна', 5)]))
-sizes = ''.join(f'<button class="chip" type="button">{s}</button>' for s in ['S', 'M', 'L', 'XL', 'XXL', '3XL', '46', '48', '50', '52', '54', '56'])
-cat_cards = ''.join(card(p) for p in PRODUCTS)
-catalog = head('Каталог курток і пуховиків — OPT KURTKI', 'Понад 200 моделей жіночих і чоловічих курток, пуховиків і пальт від 14 брендів. Опт і роздріб, доставка Новою Поштою.', 'catalog.html') + f'''
-<main class="section" style="padding-top:32px">
-<div class="wrap" style="display:flex;flex-direction:column;gap:24px">
-{crumbs('Каталог')}
-<div class="row between"><h1 class="h2" style="font-size:44px">Каталог курток</h1><span class="muted">204 моделі · 14 брендів</span></div>
-<div class="optbar"><div><strong style="font-size:18px">Ви магазин чи оптовий покупець?</strong><div style="color:#D4D1CB">Отримайте прайс з оптовими цінами на весь каталог.</div></div><a href="index.html#price" class="btn btn-accent">Отримати оптовий прайс</a></div>
-<div class="cat">
-<aside>{filters}<div style="display:flex;flex-direction:column;gap:10px"><strong>Розмір</strong><div class="row" style="gap:8px">{sizes}</div></div>
-<p class="muted" style="font-size:13px;margin:0">У тестовій версії працюють фільтри «Стать» і «Бренд». Решта підключиться з бази WooCommerce.</p></aside>
-<div class="main">
-<div class="row between" style="align-items:center"><span class="muted" id="count"></span>
-<label style="display:flex;align-items:center;gap:10px;font-size:14px">Сортувати<select id="sort" style="width:auto;min-height:44px"><option value="pop">Спочатку популярні</option><option value="asc">Від дешевших</option><option value="desc">Від дорожчих</option></select></label></div>
-<div class="grid g-prod" id="grid">{cat_cards}</div>
-</div>
-</div>
+# ================= CATALOG
+chips_g = '<button class="chip on" data-f="g" data-v="">Усі</button><button class="chip" data-f="g" data-v="w">Жінкам</button><button class="chip" data-f="g" data-v="m">Чоловікам</button>'
+types = ['Куртки', 'Пуховики', 'Пальто', 'Шуби', 'Бомбери']
+chips_t = '<button class="chip on" data-f="typ" data-v="">Усі типи</button>' + ''.join(f'<button class="chip" data-f="typ" data-v="{t}">{t}</button>' for t in types)
+brands_in = sorted({p['brand'] for p in PRODUCTS})
+chips_b = '<button class="chip on" data-f="brand" data-v="">Усі бренди</button>' + ''.join(f'<button class="chip" data-f="brand" data-v="{b}">{b}</button>' for b in brands_in)
+grid = ''.join(card(p, i) for i, p in enumerate(PRODUCTS))
+catalog = head('Каталог курток і пуховиків — OPT KURTKI', 'Жіночі та чоловічі куртки, пуховики, пальта й шуби від 14 брендів. Опт і роздріб.', 'catalog.html', w1['img']) + f'''
+<main class="page-top">
+<div class="wrap">
+<div class="crumbs"><a href="index.html">Головна</a><span>/</span><span>Каталог</span></div>
+<div class="head" style="margin-bottom:30px"><h1 class="disp h2">Каталог <span class="it">зима 26/27</span></h1><span class="mut">204 моделі на сайті · у тестовій версії — <span id="count"></span></span></div>
+<div class="optbar"><strong>Ви магазин? Ціни для вас інші</strong><a href="index.html#price" class="btn btn-dark">Отримати оптовий прайс <span class="arrow">→</span></a></div>
+<div class="toolbar"><div class="chips">{chips_g}</div><div class="chips">{chips_t}</div>
+<select id="sort" style="width:auto;min-height:44px" aria-label="Сортування"><option value="pop">Популярні</option><option value="asc">Дешевші</option><option value="desc">Дорожчі</option></select></div>
+<div class="chips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:30px">{chips_b}</div>
+<div class="grid-p" id="grid">{grid}</div>
 </div>
 </main>
 ''' + FOOT
 write('catalog.html', catalog)
 
-# ---------------- product
-imgs = ['2026/08/img_5443-700x1050.jpg', '2026/08/img_5444-700x1050.jpg', '2026/08/img_5532-1-700x1050.jpg', '2026/08/img_5432-700x1050.jpg']
-thumbs = ''.join(f'<button type="button"{" class=\"on\"" if i == 0 else ""} data-src="{U}{s}"><img src="{U}{s}" alt="Фото {i+1}" loading="lazy"></button>' for i, s in enumerate(imgs))
-colors = ''.join(f'<button type="button" class="chip{" on" if i == 0 else ""}" data-pick="color"><span class="dot" style="background:{c}"></span>{n}</button>' for i, (n, c) in enumerate([('Синій', '#1E3A8A'), ('Чорний', '#111'), ('Шоколад', '#5A3A29'), ('Молочний', '#F1EBDD')]))
-psizes = ''.join(f'<button type="button" class="chip" data-pick="size" style="min-width:52px;justify-content:center">{s}</button>' for s in ['48', '50', '52', '54', '56', '58', '60'])
-specs = ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in [('Бренд', 'CITY CLASS'), ('Артикул', '259116'), ('Тип куртки', 'Єврозима'), ('Наповнювач', 'Натуральний пух'), ('Особливості', 'Вітрозахисна, водовідштовхувальна, з капюшоном'), ('Стать', 'Чоловіча'), ('Розміри', '48–60')])
-related = ''.join(card(p) for p in [PRODUCTS[11], PRODUCTS[6], PRODUCTS[4], PRODUCTS[2]])
-product = head('Чоловіча куртка CITY CLASS 259116 — OPT KURTKI', 'Легка тепла чоловіча куртка CITY CLASS 259116 з натуральним пухом, єврозима. Розміри 48–60, 4 кольори. Опт і роздріб.', '') + f'''
-<main class="section" style="padding-top:32px">
-<div class="wrap" style="display:flex;flex-direction:column;gap:24px">
-{crumbs('<a href="catalog.html">Каталог</a>', 'CITY CLASS 259116')}
+# ================= PRODUCT
+pi = [U + s for s in ['2026/08/img_5443-700x1050.jpg', '2026/08/img_5444-700x1050.jpg', '2026/08/img_5532-1-700x1050.jpg', '2026/08/img_5432-700x1050.jpg']]
+thumbs = ''.join(f'<button type="button"' + (' class="on"' if i == 0 else '') + f' data-src="{s}"><img src="{s}" alt="Фото {i+1}" loading="lazy"></button>' for i, s in enumerate(pi))
+colors = ''.join(f'<button type="button" class="chip' + (' on' if i == 0 else '') + f'" data-pick="color"><span class="dot" style="background:{c}"></span>{n}</button>' for i, (n, c) in enumerate([('Синій', '#1E3A8A'), ('Чорний', '#111'), ('Шоколад', '#5A3A29'), ('Молочний', '#F1EBDD')]))
+sizes = ''.join(f'<button type="button" class="chip" data-pick="size" style="min-width:56px;justify-content:center">{s}</button>' for s in ['48', '50', '52', '54', '56', '58', '60'])
+specs = ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in [('Бренд', 'CITY CLASS'), ('Артикул', '259116'), ('Сезон', 'Єврозима'), ('Наповнювач', 'Натуральний пух'), ('Особливості', 'Вітрозахисна, водовідштовхувальна, з капюшоном'), ('Стать', 'Чоловіча'), ('Розміри', '48–60')])
+rel = ''.join(card(p) for p in [P('CITY CLASS 23068'), P('CITY CLASS 2196733'), P('INDACO 1581'), P('SHARK FORCE 1125')])
+product = head('Чоловіча куртка CITY CLASS 259116 — OPT KURTKI', 'Легка тепла куртка CITY CLASS 259116 з натуральним пухом. Єврозима, розміри 48–60, 4 кольори. Опт і роздріб.', '', pi[0]) + f'''
+<main class="page-top">
+<div class="wrap">
+<div class="crumbs"><a href="index.html">Головна</a><span>/</span><a href="catalog.html">Каталог</a><span>/</span><span>CITY CLASS 259116</span></div>
 <div class="pp">
-<div class="gal"><div class="big"><img id="bigImg" src="{U}{imgs[0]}" alt="Чоловіча куртка CITY CLASS 259116" width="700" height="1050"></div><div class="thumbs">{thumbs}</div></div>
+<div class="gal"><div class="thumbs">{thumbs}</div><div class="big"><img id="bigImg" src="{pi[0]}" alt="Чоловіча куртка CITY CLASS 259116" width="700" height="1050"></div></div>
 <div class="info">
-<div class="row" style="gap:8px"><span style="background:#FDE7DA;color:#9A3412;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px">Є в наявності</span><span style="background:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px">Єврозима</span></div>
-<div><div class="muted" style="font-size:14px;font-weight:700">CITY CLASS · арт. 259116</div><h1 style="font-size:34px;margin-top:8px">Чоловіча куртка CITY CLASS 259116</h1></div>
-<div class="prices"><div class="card"><div class="muted" style="font-size:13px">Роздріб</div><div class="display">5 999 ₴</div></div><div class="card dark"><div style="font-size:13px;color:var(--peach)">Опт від [X] шт.</div><div class="display">[ЦІНА] ₴</div></div></div>
-<div style="display:flex;flex-direction:column;gap:10px"><strong>Колір</strong><div class="row" style="gap:8px">{colors}</div></div>
-<div style="display:flex;flex-direction:column;gap:10px"><strong>Розмір</strong><div class="row" style="gap:8px">{psizes}</div></div>
-<div class="row" style="gap:12px"><a href="https://www.opt-kurtki.com/product/cholovicha-kurtka-city-class-259116/" class="btn btn-accent" style="flex:1 1 200px">Купити</a><a href="index.html#price" class="btn btn-line" style="flex:1 1 200px;border-color:#15171C">Замовити оптом</a></div>
-<div class="mini"><div class="card"><strong>1–2 дні</strong><br><span class="muted">Нова Пошта по Україні</span></div><div class="card"><strong>Самовивіз</strong><br><span class="muted">Хмельницький речовий ринок</span></div><div class="card"><strong>Повернення</strong><br><span class="muted">якщо не відповідає опису</span></div></div>
-<p style="margin:0;font-size:16px;color:#3A3D44">Легка й тепла куртка з натуральним пуховим наповнювачем: зігріває в прохолодну погоду й майже не відчувається на плечах. Комбінований дизайн із в'язаними рукавами не сковує рухів за кермом — зручна для міста й поїздок авто. Для осені, м'якої зими та ранньої весни.</p>
+<div><span class="eyebrow">CITY CLASS · арт. 259116</span><h1 class="disp" style="margin-top:16px">Куртка <span class="it">City Class</span> 259116</h1></div>
+<div class="prices"><div><small>Роздріб</small><b>5 999 ₴</b></div><div class="hl"><small>Опт від [X] шт.</small><b>[ЦІНА] ₴</b></div></div>
+<div style="display:flex;flex-direction:column;gap:12px"><span class="eyebrow">Колір</span><div style="display:flex;flex-wrap:wrap;gap:8px">{colors}</div></div>
+<div style="display:flex;flex-direction:column;gap:12px"><span class="eyebrow">Розмір</span><div style="display:flex;flex-wrap:wrap;gap:8px">{sizes}</div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><a href="{SITE}cholovicha-kurtka-city-class-259116/" class="btn btn-lime">Купити</a><a href="index.html#price" class="btn btn-out">Замовити оптом</a></div>
+<div class="perks"><div><b>1–2 дні</b>Нова Пошта</div><div><b>Самовивіз</b>Хмельницький ринок</div><div><b>Повернення</b>якщо не як в описі</div></div>
+<p style="margin:0;color:#C9C6BF;font-size:17px">Легка й тепла куртка з натуральним пуховим наповнювачем — зігріває в прохолодну погоду й майже не відчувається на плечах. В'язані рукави не сковують рухів за кермом. Для осені, м'якої зими та ранньої весни.</p>
 <table class="specs"><tbody>{specs}</tbody></table>
 </div>
 </div>
-<h2 class="h2" style="margin-top:56px">З цим купують</h2>
-<div class="grid g-prod">{related}</div>
+<div class="head" style="margin-top:120px"><h2 class="disp h2">З цим <span class="it">купують</span></h2></div>
+<div class="grid-p">{rel}</div>
 </div>
 </main>
 ''' + FOOT
 write('product.html', product)
 
-# ---------------- delivery
-def info(k, t, b):
-    return f'<div class="card term"><div class="k">{k}</div><div class="v" style="font-size:22px">{t}</div><p>{b}</p></div>'
-
-delivery = head('Оплата, доставка та умови опту — OPT KURTKI', 'Доставка Новою Поштою за 1–2 дні, самовивіз з Хмельницького ринку, передоплата 300 ₴. Умови для оптових покупців.', 'delivery.html') + f'''
-<main>
-<section class="section" style="padding-top:32px">
-<div class="wrap" style="display:flex;flex-direction:column;gap:32px">
-{crumbs('Оплата, доставка та опт')}
-<h1 class="h2" style="font-size:44px">Оплата, доставка та умови опту</h1>
-<div class="grid g-auto">
-{info('Доставка', 'Нова Пошта', 'Відправка по всій Україні. Термін — 1–2 дні з моменту передоплати. Доставку оплачуєте при отриманні за тарифами перевізника.')}
-{info('Доставка', 'Самовивіз', 'Заберіть замовлення в нашому магазині на Хмельницькому речовому ринку. Пн–Нд 8:00–20:00.')}
-{info('Оплата', 'Передоплата 300 ₴', 'Сума входить у вартість товару. Решту — карткою онлайн або при отриманні.')}
-{info('Оплата', 'Готівкою', 'Тільки в нашому фізичному магазині на ринку.')}
+# ================= DELIVERY
+def ic(k, t, b, r=''): return f'<div class="icard"{(" data-r=\"" + r + "\"") if r else ""}><span class="k">{k}</span><h3>{t}</h3><p>{b}</p></div>'
+delivery = head('Опт, оплата і доставка — OPT KURTKI', 'Нова Пошта за 1–2 дні, самовивіз з Хмельницького ринку, передоплата 300 ₴. Умови для оптових покупців.', 'delivery.html', w1['img']) + f'''
+<main class="page-top">
+<div class="wrap">
+<div class="crumbs"><a href="index.html">Головна</a><span>/</span><span>Опт і доставка</span></div>
+<h1 class="disp h2" style="margin-bottom:56px">Опт, оплата <span class="it">і доставка</span></h1>
+<div class="cards4">
+{ic('Доставка', 'Нова Пошта', 'По всій Україні за 1–2 дні з моменту передоплати. Доставку оплачуєте при отриманні за тарифами перевізника.')}
+{ic('Доставка', 'Самовивіз', 'З нашого магазину на Хмельницькому речовому ринку. Щодня 8:00–20:00.', '2')}
+{ic('Оплата', 'Передоплата 300 ₴', 'Входить у вартість товару. Решту — карткою онлайн або при отриманні.', '3')}
+{ic('Оплата', 'Готівка', 'Тільки в нашому фізичному магазині на ринку.', '4')}
 </div>
 </div>
-</section>
-<section class="section dark">
-<div class="wrap" style="display:flex;flex-wrap:wrap;gap:48px">
-<div style="flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:18px">
-<h2 class="h2">Для оптових покупців</h2>
-<p style="margin:0;font-size:17px;color:#D4D1CB">Працюємо з магазинами, ринковими точками та інтернет-продавцями по всій Україні. Окремі ціни на партії, допомога з підбором асортименту під ваш регіон.</p>
-<a href="index.html#price" class="btn btn-accent" style="align-self:flex-start">Отримати оптовий прайс</a>
+<section class="light sec" style="margin-top:120px">
+<div class="wrap">
+<div class="head"><h2 class="disp h2">Для оптових <span class="it">покупців</span></h2><a href="index.html#price" class="btn btn-dark">Отримати прайс <span class="arrow">→</span></a></div>
+<div class="bento">
+<div class="bx dark w2"><span class="k">Мінімальне замовлення</span><div class="v">від [X] шт.</div><p>Можна змішувати моделі й бренди.</p></div>
+<div class="bx lime"><span class="k" style="color:#3B4A00">Знижка на партію</span><div class="v">до [X]%</div></div>
+<div class="bx"><span class="k">Розміри</span><div class="v">XS–70</div></div>
+<div class="bx"><span class="k">Новинки</span><div class="v">2–3 міс.</div><p>Стабільні поставки нових моделей.</p></div>
+<div class="bx w2"><span class="k">Гарантія</span><p style="font-size:18px;color:#222">Кожну річ перевіряємо на брак перед відправкою. Якщо товар не відповідає опису — повертаємо кошти. Дані постійних клієнтів зберігаються в кабінеті.</p></div>
+<div class="bx"><span class="k">Асортимент</span><div class="v">14</div><p>брендів в одному місці</p></div>
 </div>
-<div class="grid" style="flex:1 1 460px;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
-<div class="dbox"><div class="k">Мінімальне замовлення</div><div class="v">від [X] шт.</div></div>
-<div class="dbox"><div class="k">Знижка на партію</div><div class="v">до [X]%</div></div>
-<div class="dbox"><div class="k">Розміри</div><div class="v">XS–6XL, 42–70</div></div>
-<div class="dbox"><div class="k">Новинки</div><div class="v">кожні 2–3 міс.</div></div>
-</div>
-</div>
-</section>
-<section class="section">
-<div class="wrap" style="display:flex;flex-direction:column;gap:20px;max-width:880px">
-<h2 class="h2">Гарантія та повернення</h2>
-<p style="margin:0;font-size:17px;color:#3A3D44">Кожну річ перевіряємо на брак перед відправкою. Якщо куртка не відповідає параметрам, заявленим на сайті, повертаємо кошти. Постійним клієнтам не потрібно щоразу вводити дані доставки — вони зберігаються в особистому кабінеті.</p>
 </div>
 </section>
 </main>
 ''' + FOOT
 write('delivery.html', delivery)
 
-# ---------------- about
-about = head('Про нас і контакти — OPT KURTKI', 'OPT KURTKI — понад 15 років продаємо жіночі та чоловічі куртки оптом і в роздріб. Хмельницький речовий ринок, Пн–Нд 8:00–20:00.', 'about.html') + f'''
-<main>
-<section class="section" style="padding-top:32px">
-<div class="wrap" style="display:flex;flex-direction:column;gap:32px">
-{crumbs('Про нас і контакти')}
-<div style="display:flex;flex-wrap:wrap;gap:48px;align-items:center">
-<div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:20px">
-<h1 class="h2" style="font-size:42px">Від торгової точки до онлайн-магазину верхнього одягу</h1>
-<p style="margin:0;font-size:18px;color:#3A3D44">OPT KURTKI понад 15 років продає жіночі та чоловічі куртки — від легких демісезонних моделей до зимових пуховиків. Працюємо лише з перевіреними постачальниками та брендами, які мають стабільний попит.</p>
-<p style="margin:0;font-size:18px;color:#3A3D44">Гнучка система продажів: продаємо в роздріб і оптом. Широка розмірна сітка — від XS до 70 розміру, тож підберемо куртку й для нестандартних параметрів.</p>
+# ================= ABOUT
+about = head('Про нас і контакти — OPT KURTKI', 'OPT KURTKI — 15 років продаємо куртки оптом і в роздріб. Хмельницький речовий ринок, щодня 8:00–20:00.', 'about.html', w1['img']) + f'''
+<main class="page-top">
+<div class="wrap">
+<div class="crumbs"><a href="index.html">Головна</a><span>/</span><span>Про нас</span></div>
+<div class="pp" style="align-items:center">
+<div>
+<h1 class="disp h2">Від торгової точки <span class="it lime">до онлайн-магазину</span></h1>
+<p style="font-size:19px;color:#C9C6BF;margin:30px 0 0">Понад 15 років продаємо жіночі та чоловічі куртки — від легких демісезонних до зимових пуховиків. Працюємо з перевіреними постачальниками й брендами, які мають стабільний попит.</p>
+<p style="font-size:19px;color:#C9C6BF">Продаємо в роздріб і оптом. Розмірна сітка від XS до 70 — підберемо й для нестандартних параметрів.</p>
 </div>
-<div style="flex:1 1 400px;aspect-ratio:4/3;border-radius:28px;overflow:hidden;background:var(--line)"><img src="{U}2026/08/img_5640-700x1050.jpg" alt="Жіноча еко-шуба ZLYA" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>
+<div class="big" data-r><img src="{P('ZLYA 8919')['img']}" alt="Пальто ZLYA" loading="lazy"></div>
 </div>
-<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
-<div class="card"><div class="big-n">15+</div><div class="muted">років на ринку</div></div>
-<div class="card"><div class="big-n">200+</div><div class="muted">моделей у каталозі</div></div>
-<div class="card"><div class="big-n">14</div><div class="muted">брендів</div></div>
-<div class="card"><div class="big-n">7/7</div><div class="muted">працюємо щодня 8:00–20:00</div></div>
+<div class="hero-meta" style="margin-top:90px">
+<div><b data-count="15" data-suf="+">15+</b><span>років на ринку</span></div>
+<div><b data-count="200" data-suf="+">200+</b><span>моделей</span></div>
+<div><b data-count="14">14</b><span>брендів</span></div>
+<div><b>7/7</b><span>щодня 8:00–20:00</span></div>
 </div>
 </div>
-</section>
-<section class="section" style="background:#fff" id="contacts">
-<div class="wrap" style="display:flex;flex-wrap:wrap;gap:48px">
-<div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:18px">
-<h2 class="h2">Контакти</h2>
-<div style="display:flex;flex-direction:column;gap:14px;font-size:17px">
-<div><div class="muted" style="font-size:14px">Адреса</div><strong>Хмельницький речовий ринок</strong></div>
-<div><div class="muted" style="font-size:14px">Телефони</div><a href="tel:+380970165265" style="font-weight:700;text-decoration:none">+38 (097) 016-52-65</a><br><a href="tel:+380679397843" style="font-weight:700;text-decoration:none">+38 (067) 939-78-43</a></div>
-<div><div class="muted" style="font-size:14px">Email</div><a href="mailto:opt.kurtki.khm@gmail.com" style="font-weight:700">opt.kurtki.khm@gmail.com</a></div>
-<div><div class="muted" style="font-size:14px">Графік</div><strong>Пн–Нд 8:00–20:00</strong></div>
+<section class="sec" id="contacts">
+<div class="wrap pp">
+<div style="display:flex;flex-direction:column;gap:26px">
+<h2 class="disp h2">Контакти</h2>
+<div><span class="eyebrow">Адреса</span><p style="font-size:22px;margin:8px 0 0">Хмельницький речовий ринок</p></div>
+<div><span class="eyebrow">Телефони</span><p style="font-size:22px;margin:8px 0 0"><a href="tel:+380970165265">+38 (097) 016-52-65</a><br><a href="tel:+380679397843">+38 (067) 939-78-43</a></p></div>
+<div><span class="eyebrow">Email</span><p style="font-size:22px;margin:8px 0 0"><a href="mailto:opt.kurtki.khm@gmail.com">opt.kurtki.khm@gmail.com</a></p></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><a href="{TG}" class="btn btn-lime btn-sm">Telegram</a><a href="{VB}" class="btn btn-out btn-sm">Viber</a><a href="{IG}" class="btn btn-out btn-sm">Instagram</a></div>
 </div>
-<div class="row" style="gap:10px"><a href="{TG}" class="btn btn-accent btn-sm">Telegram</a><a href="{VB}" class="btn btn-line btn-sm" style="border-color:#15171C">Viber</a><a href="{IG}" class="btn btn-line btn-sm">Instagram</a></div>
-</div>
-<iframe class="map" style="flex:1 1 460px;min-width:0" loading="lazy" title="Карта: Хмельницький речовий ринок" src="https://www.google.com/maps?q=%D0%A5%D0%BC%D0%B5%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D1%8C%D0%BA%D0%B8%D0%B9%20%D1%80%D0%B5%D1%87%D0%BE%D0%B2%D0%B8%D0%B9%20%D1%80%D0%B8%D0%BD%D0%BE%D0%BA&output=embed"></iframe>
+<iframe class="map" loading="lazy" title="Карта: Хмельницький речовий ринок" src="https://www.google.com/maps?q=%D0%A5%D0%BC%D0%B5%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D1%8C%D0%BA%D0%B8%D0%B9%20%D1%80%D0%B5%D1%87%D0%BE%D0%B2%D0%B8%D0%B9%20%D1%80%D0%B8%D0%BD%D0%BE%D0%BA&output=embed"></iframe>
 </div>
 </section>
 </main>
 ''' + FOOT
 write('about.html', about)
-print('built')
+print('built', len(PRODUCTS), 'products')
